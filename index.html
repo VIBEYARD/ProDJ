@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DJ Pro</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%2324180f'/><circle cx='32' cy='32' r='22' fill='%23111'/><circle cx='32' cy='32' r='7' fill='%23e8b86d'/></svg>" />
+    <meta
+      name="description"
+      content="A sunlit Manchester Northern Quarter record shop. Dig crates, listen on the decks, and spend a DJ budget on vinyl."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="shop-canvas" aria-label="Record shop floor"></canvas>
+
+      <section id="title-screen" class="overlay title-screen">
+        <div class="title-card">
+          <p class="eyebrow">Northern Quarter · Manchester</p>
+          <h1>DJ Pro</h1>
+          <p class="subtitle">Tib Street Records</p>
+          <p class="lede">
+            Walk in off Tib Street. Four crates, a listening deck, and £85 in your pocket.
+            Dig slowly. Keep what still sounds like a night out.
+          </p>
+          <button id="enter-shop" class="primary-btn" type="button">Enter the shop</button>
+          <p class="hint">Click or press any key to start. Sound unlocks on that first gesture.</p>
+        </div>
+      </section>
+
+      <div id="hud" class="hud hidden">
+        <header class="hud-top">
+          <div class="brand">
+            <strong>DJ Pro</strong>
+            <span>Tib Street Records</span>
+          </div>
+          <div class="hud-stats">
+            <div class="stat cash"><strong id="budget-label">£85</strong></div>
+            <div class="stat"><span>TO LISTEN</span><strong id="listen-count">0/8</strong></div>
+            <div class="stat hidden"><span>Bag</span><strong id="bag-count">0</strong></div>
+            <button id="mute-btn" class="icon-btn" type="button" aria-pressed="false">Sound on</button>
+          </div>
+        </header>
+
+        <div id="prompt" class="prompt hidden"></div>
+
+        <aside id="stack-hud" class="stack-hud hidden">
+          <p>To Listen</p>
+          <div id="stack-sleeves" class="stack-sleeves"></div>
+        </aside>
+
+        <canvas id="minimap" class="minimap" width="168" height="168" aria-label="Shop minimap"></canvas>
+
+        <footer class="hud-help">
+          <span><kbd>WASD</kbd> Walk</span>
+          <span><kbd>Drag</kbd> Orbit</span>
+          <span><kbd>Q</kbd><kbd>E</kbd> Camera</span>
+          <span><kbd>Enter</kbd> / <kbd>△</kbd> Interact</span>
+        </footer>
+      </div>
+
+      <section id="dig-view" class="overlay dig-view hidden" aria-hidden="true">
+        <div class="dig-world">
+          <div class="dig-wall" id="dig-wall" aria-hidden="true"></div>
+          <p id="dig-crate-name" class="sr-only"></p>
+          <div class="crate-3d" id="crate-3d">
+            <div class="crate-wood">
+              <div class="crate-stamp">WHITE YORK<br />12" DJ CUTS</div>
+              <div class="crate-divider" id="crate-divider">HOUSE</div>
+              <div id="sleeve-stack" class="sleeve-stack"></div>
+              <div class="dig-hand left-hand" aria-hidden="true"></div>
+              <div class="dig-hand right-hand" aria-hidden="true"></div>
+              <div class="sleeve-sticker" id="dig-sticker">VG+ · £18 · 126 BPM</div>
+            </div>
+          </div>
+          <aside class="dig-listen-pile">
+            <p>TO LISTEN</p>
+            <div id="dig-listen-stack" class="dig-listen-stack"></div>
+          </aside>
+          <div class="sr-only">
+            <span id="dig-index">1 / 6</span>
+            <img id="dig-sleeve" alt="" />
+            <h2 id="dig-title"></h2>
+            <p id="dig-artist"></p>
+            <span id="dig-label"></span>
+            <span id="dig-year"></span>
+            <span id="dig-bpm"></span>
+            <span id="dig-genre"></span>
+            <span id="dig-condition"></span>
+            <span id="dig-price"></span>
+            <p id="dig-note"></p>
+          </div>
+          <div class="dig-actions">
+            <button id="flip-prev" class="ghost-btn" type="button">Previous</button>
+            <button id="flip-next" class="ghost-btn" type="button">Flip</button>
+            <button id="set-aside" class="primary-btn" type="button">Set aside to listen</button>
+            <button id="take-stack" class="ghost-btn" type="button">Take stack to deck</button>
+            <button id="leave-crate" class="ghost-btn" type="button">Leave in crate</button>
+            <button id="dig-back" class="ghost-btn" type="button">Step back</button>
+          </div>
+          <p class="play-prompts">L / A-D Flip Crates · ✕ / Enter Set Aside to Listen · △ Take Stack to Deck · ○ / Esc Step Back</p>
+        </div>
+      </section>
+
+      <section id="listen-view" class="overlay listen-view hidden" aria-hidden="true">
+        <div class="listen-world">
+          <div class="listen-wall" id="listen-wall" aria-hidden="true"></div>
+          <div class="listen-window" aria-hidden="true"></div>
+          <div class="listen-counter">
+            <div id="listen-pile" class="listen-pile"></div>
+            <div id="listen-list" class="listen-list sr-only"></div>
+            <div class="phones" aria-hidden="true">
+              <span class="phones-band"></span>
+              <span class="phones-cup left"></span>
+              <span class="phones-cup right"></span>
+            </div>
+            <div class="deck">
+              <h2 id="listen-now" class="sr-only">Choose a record from your stack</h2>
+              <div class="plinth">
+                <div class="deck-brand">Technics</div>
+                <div class="strobe-lamp" aria-hidden="true"></div>
+                <div class="strobe-ring" aria-hidden="true"></div>
+                <div id="vinyl" class="vinyl" tabindex="0" aria-label="Vinyl grooves. Click or drag to drop the needle.">
+                  <div class="vinyl-label" id="vinyl-label"></div>
+                  <div id="needle" class="needle"></div>
+                </div>
+                <div class="tonearm" id="tonearm"><span class="headshell"></span></div>
+                <div class="target-light" aria-hidden="true"></div>
+                <button id="platter-toggle" class="start-stop" type="button">Start</button>
+                <div class="pitch-fader">
+                  <span class="pitch-led" id="pitch-led"></span>
+                  <span>±8%</span>
+                </div>
+                <div class="deck-model">SL-1200</div>
+              </div>
+              <div class="groove-marks">
+                <span>Intro</span><span>Groove</span><span>Breakdown</span><span>Peak</span>
+              </div>
+              <div class="deck-controls">
+                <label class="pitch">
+                  Pitch <span id="pitch-value">0%</span>
+                  <input id="pitch-slider" type="range" min="-8" max="8" step="0.1" value="0" />
+                </label>
+                <label class="volume">
+                  Volume
+                  <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" />
+                </label>
+              </div>
+              <div class="card-actions">
+                <button id="keep-record" class="primary-btn" type="button" disabled>Keep for bag</button>
+                <button id="put-back" class="ghost-btn" type="button" disabled>Put back</button>
+                <button id="listen-back" class="ghost-btn" type="button">Step back</button>
+              </div>
+            </div>
+          </div>
+          <p class="play-prompts">L Drop Needle · L2 / R2 Pitch ± 8% · ✕ Keep for Bag · □ Put Back · ○ Step Back</p>
+        </div>
+      </section>
+
+      <section id="checkout-view" class="overlay checkout-view hidden" aria-hidden="true">
+        <div class="checkout-card">
+          <p class="eyebrow">Checkout counter</p>
+          <h2>Let’s see the bag</h2>
+          <p id="checkout-copy" class="lede"></p>
+          <ul id="checkout-list" class="checkout-list"></ul>
+          <div class="checkout-totals">
+            <div><span>Total</span><strong id="checkout-total">£0</strong></div>
+            <div><span>Left in pocket</span><strong id="checkout-left">£85</strong></div>
+            <div><span>Average condition</span><strong id="checkout-condition">—</strong></div>
+            <div><span>Hidden gems</span><strong id="checkout-gems">0</strong></div>
+          </div>
+          <div class="card-actions">
+            <button id="buy-btn" class="primary-btn" type="button">Buy these records</button>
+            <button id="keep-digging" class="ghost-btn" type="button">Keep digging</button>
+          </div>
+          <div id="receipt" class="receipt hidden"></div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <div id="touch-pad" class="touch-pad hidden">
+        <button type="button" data-dir="up">▲</button>
+        <div>
+          <button type="button" data-dir="left">◀</button>
+          <button type="button" data-dir="down">▼</button>
+          <button type="button" data-dir="right">▶</button>
+        </div>
+        <button type="button" id="touch-interact">E</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "underground-record-shop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DJ Pro — Tib Street Records, Manchester Northern Quarter record shop prototype",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "main": "vite.config.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
